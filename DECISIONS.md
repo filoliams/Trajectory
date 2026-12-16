@@ -14,6 +14,11 @@ Format:
 
 ---
 
+## 2026-12-16: Notes list retries by re-picking the file, and removal recomputes levels in the app
+**Decision:** Ticket 04's "Your notes" list sends a failed note, or a note moved to another course, again by asking the student to pick the file again, sent under the same path so it updates the same document. Removing a note deletes its document and recomputes the affected topics' levels in the app, with the same best-reading rule as `notes-ingest`.
+**Why:** Originals are deleted after reading (L1), so there is nothing on the server to re-read. Recomputing in the app runs as the student under row-level security and needs no function redeploy.
+**Alternatives:** Keep failed originals until retried (changes the no-backup rule); a `notes-remove` function or a database trigger (another deploy for a few lines of logic).
+
 ## 2026-10-30: "Quiz me" per topic, with confidence
 **Decision:** Students check what they know with an optional "Quiz me" on each topic (option C of three prototyped). Questions come from Haiku 5.5 at low effort, written from the course and topic name. 15 quizzes per student per day, set in one place by plan tier. Confidence = notes 40% and quizzes 60% after one quiz, notes 20% and quizzes 80% after two; a round green ↑ / red ↓ / yellow – bubble shows which way the latest quiz moved it. No result screen and no legend. The daily plan will use confidence (tickets 14-16).
 **Why:** Notes levels say what the notes cover, not what the student knows; students drop tools that don't show them improving. Option C changes nothing in the existing flow and puts the prompt next to the weak topics.

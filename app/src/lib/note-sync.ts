@@ -15,9 +15,10 @@ type CheckReply = { needed: { path: string; document_id: number; upload_path: st
 /**
  * Sends picked note files through the server pipeline for one course: hash check, upload only what
  * changed, analyse, then wait for each result. Topic levels arrive through the store's realtime sync.
- * Throws a plain sentence when the pipeline can't be reached at all.
+ * Throws a plain sentence when the pipeline can't be reached at all. `samePath` re-sends one file as an
+ * existing note (Retry, or a new course), so it updates that note instead of adding a second one.
  */
-export async function analyseNotes(courseCode: string, assets: DocumentPickerAsset[]): Promise<NoteOutcome[]> {
+export async function analyseNotes(courseCode: string, assets: DocumentPickerAsset[], samePath?: string): Promise<NoteOutcome[]> {
   const outcomes: NoteOutcome[] = [];
   const picked: Picked[] = [];
   for (const asset of assets) {
@@ -36,7 +37,7 @@ export async function analyseNotes(courseCode: string, assets: DocumentPickerAss
       name: asset.name,
       bytes,
       contentType: check.contentType,
-      path: notePath(courseCode, asset.name),
+      path: samePath ?? notePath(courseCode, asset.name),
       hash: sha256Hex(bytes),
       modifiedAt: asset.lastModified ? new Date(asset.lastModified).toISOString() : null,
     });

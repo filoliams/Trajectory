@@ -34,6 +34,11 @@ Last reviewed: 2026-10-30.
 - **Affects:** Multi-course notebooks rely on the model noticing the second course.
 - **Ways out:** Check it during the ticket 11 test; if it misses, ask for courses explicitly per page range.
 
+### L17. Retrying a note on another device adds a second copy
+- **What:** Notes are keyed by device (`connections.device_id`) and path. Retry and Change course send the file under the note's own path, but from a different device it lands under that device's connection.
+- **Affects:** The list can show the same file twice; both count, and the best reading wins, so levels stay right.
+- **Ways out:** Let `notes-check` accept a `document_id` to update, or key documents by user and path instead of device.
+
 ### L6. Upload notes needs the internet, though word matching works offline
 - **What:** The new Upload notes button is disabled offline. Before, adding Markdown or text notes offline still ticked topics by word matching.
 - **Affects:** Offline students lose the word-match fallback for text notes. This is an inconsistency introduced with the two-step Topics flow.
