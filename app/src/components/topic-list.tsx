@@ -4,11 +4,13 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 
 import { ConfidenceLine, CourseConfidence } from '@/components/confidence';
 import { ErrorText } from '@/components/form';
+import { NotesList } from '@/components/notes-list';
 import { QuizSheet } from '@/components/quiz-sheet';
 import { T, mono, radius, typo } from '@/constants/trajectory';
 import type { Course, Topic } from '@/data/courses';
 import { importFromFile } from '@/lib/api';
 import type { Understanding } from '@/lib/levels';
+import { useCourseNotes } from '@/lib/note-docs';
 import { summariseNotes } from '@/lib/note-files';
 import { analyseNotes } from '@/lib/note-sync';
 import { coveredTopics } from '@/lib/notes-match';
@@ -23,7 +25,8 @@ const NOTE_EXT = /\.(md|markdown|txt)$/i;
  * then upload notes, which the AI checks against those topics. Notes stay locked until there are topics.
  */
 export function TopicList({ course }: { course: Course }) {
-  const { addTopics, importTopics, setTopicNotes, deleteTopic, reload, profile, online } = useStore();
+  const { addTopics, importTopics, setTopicNotes, deleteTopic, reload, profile, online, courses } = useStore();
+  const notes = useCourseNotes(course.id, course.code, online);
   const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<'choose' | 'type' | null>(null);
   const [typed, setTyped] = useState<string[]>([]);
@@ -72,7 +75,7 @@ export function TopicList({ course }: { course: Course }) {
       }
       try {
         lines.push(...summariseNotes(await analyseNotes(course.code, picked.assets)));
-        await reload();
+        await Promise.all([reload(), notes.refresh()]);
       } catch (e) {
         lines.push(`Deeper analysis didn’t run: ${e instanceof Error ? e.message : String(e)}`);
       }
@@ -195,6 +198,17 @@ export function TopicList({ course }: { course: Course }) {
 
       {result ? <Text style={styles.result}>{result}</Text> : null}
       <ErrorText>{error}</ErrorText>
+
+      <NotesList
+        course={course}
+        courses={courses}
+        docs={notes.docs}
+        capFrees={notes.capFrees}
+        online={online}
+        onChanged={async () => {
+          await Promise.all([reload(), notes.refresh()]);
+        }}
+      />
 
       {topics.length > 0 ? <CourseConfidence code={course.code} topics={topics} now={Date.now()} /> : null}
 
